@@ -40,8 +40,13 @@ tasks:
 
   upgrade:
     - >
-      pnpm up -r mono-dev @pistonite/pure @pistonite/celera @catppuccin/palette
-      @types/react @types/node
+      pnpm up -r mono-dev
+      @pistonite/pure @pistonite/celera @catppuccin/palette
+      react react-dom @types/react @types/react-dom
+      @fluentui/react-components @fluentui/react-icons
+      @types/node
       es-module-lexer
+      vite-bundle-analyzer
+      dompurify minimatch
     - pnpm dedupe
     - pnpm dedupe --check
