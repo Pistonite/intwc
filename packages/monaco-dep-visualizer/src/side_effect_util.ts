@@ -1,18 +1,32 @@
-export interface StaticImport {
-    ss: number;
-    se: number;
-    d: number;
+import type { Import, StaticImport } from "es-module-lexer";
+
+/**
+ * True for an import statement with a module request: `import ... from`, `import '...'`,
+ * `export { ... } from` and `export * from` (es-module-lexer 3.x reports the last as
+ * `'reexport-star'`). Excludes dynamic `import()` and `import.meta`.
+ */
+export function isStaticImport(imp: Import): imp is StaticImport {
+    return imp.type === "static" || imp.type === "reexport-star";
+}
+
+/** `import './foo'` with no bindings, i.e. imported purely for its side effects. */
+export function isBareImport(source: string, imp: StaticImport): boolean {
+    // importStart..start covers the statement up to and including the opening quote
+    return /^import\s*["']$/.test(source.slice(imp.importStart, imp.start));
 }
 
 // A module has side effects if it executes top-level code beyond import/export declarations.
-export function hasSideEffects(source: string, statics: readonly StaticImport[]): boolean {
-    // assume ascii
-    // oxlint-disable-next-line typescript/no-misused-spread
-    const buf = [...source];
-    for (const imp of statics) {
-        if (imp.d === -1) for (let k = imp.ss; k < imp.se; k++) buf[k] = " ";
+export function hasSideEffects(source: string, imports: readonly Import[]): boolean {
+    // Blank out static import statements. Lexer offsets are UTF-16 code units, so slice
+    // the string directly instead of spreading it into code points.
+    let s = "";
+    let last = 0;
+    for (const imp of imports) {
+        if (!isStaticImport(imp)) continue;
+        s += source.slice(last, imp.importStart) + " ".repeat(imp.importEnd - imp.importStart);
+        last = imp.importEnd;
     }
-    const s = buf.join("");
+    s += source.slice(last);
     const n = s.length;
     let i = 0,
         depth = 0;
@@ -111,6 +125,17 @@ export function hasSideEffects(source: string, statics: readonly StaticImport[])
             ) {
                 skipStmt();
                 continue;
+            }
+            // TypeScript enum/namespace emit populating the preceding `var X;`:
+            //   (function (X) { ... })(X || (X = {}));
+            const ns = /^\(function \(([\w$]+)\) \{/.exec(rest);
+            if (ns) {
+                const start = i;
+                skipStmt();
+                const name = ns[1].replace(/\$/g, "\\$");
+                const tail = new RegExp(`\\}\\)\\(${name} \\|\\| \\(${name} = \\{\\}\\)\\);?$`);
+                if (tail.test(s.slice(start, i).trimEnd())) continue;
+                return true;
             }
             return true;
         }

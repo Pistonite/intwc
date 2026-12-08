@@ -15,11 +15,7 @@ tasks:
       - cp -R -L node_modules/monaco-editor .
       - mv monaco-editor lib
       - rm -rf lib/node_modules lib/min lib/dev
-      - rm -f
-          lib/package.json
-          lib/esm/vs/editor/editor.all.js
-          lib/monaco.d.ts
-          lib/esm/vs/editor/internal/initialize.d.ts
+      - rm -f lib/package.json lib/monaco.d.ts
       - task: analyze
 
   analyze:

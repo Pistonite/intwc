@@ -4,7 +4,12 @@ import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { resolve, relative, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { init, parse } from "es-module-lexer";
-import { hasSideEffects, propagateSideEffects } from "./side_effect_util.ts";
+import {
+    hasSideEffects,
+    isBareImport,
+    isStaticImport,
+    propagateSideEffects,
+} from "./side_effect_util.ts";
 
 const __dirname = dirname(dirname(fileURLToPath(import.meta.url)));
 const ESM_DIR = resolve(__dirname, "lib", "esm");
@@ -33,7 +38,7 @@ function getLineNumber(source: string, pos: number): number {
     return line;
 }
 
-await init;
+await init();
 
 // ── Step 1: collect per-file deps ─────────────────────────────────────────────
 
@@ -65,25 +70,28 @@ for (const filePath of allFiles) {
     const fileDeps: string[] = [];
     const fileBareImports: string[] = [];
     for (const imp of imports) {
-        if (imp.d >= 0) {
-            if (imp.n) {
-                if (imp.n.startsWith(".")) {
-                    const rel = relative(ESM_DIR, resolve(fileDir, imp.n)).replace(/\\/g, "/");
+        if (imp.type === "import-meta") continue;
+        if (imp.type === "dynamic") {
+            if (imp.specifier !== undefined && !imp.glob) {
+                if (imp.specifier.startsWith(".")) {
+                    const rel = relative(ESM_DIR, resolve(fileDir, imp.specifier)).replace(
+                        /\\/g,
+                        "/",
+                    );
                     if (!rel.startsWith("..") && !rel.startsWith("external/")) fileDeps.push(rel);
                 }
             } else {
-                const line = getLineNumber(source, imp.s);
-                const snippet = source.slice(imp.s, imp.e).slice(0, 80);
+                const line = getLineNumber(source, imp.start);
+                const snippet = source.slice(imp.start, imp.end).slice(0, 80);
                 console.warn(`[WARN] Dynamic import at ${relFile}:${line} — ${snippet}`);
             }
-        } else {
-            if (imp.n && imp.n.startsWith(".")) {
-                const rel = relative(ESM_DIR, resolve(fileDir, imp.n)).replace(/\\/g, "/");
-                if (!rel.startsWith("..") && !rel.startsWith("external/")) {
-                    fileDeps.push(rel);
-                    // `import './foo'` with no bindings — importing purely for side effects
-                    if (source.slice(imp.ss, imp.s).trim() === "import") fileBareImports.push(rel);
-                }
+            continue;
+        }
+        if (isStaticImport(imp) && imp.specifier.startsWith(".")) {
+            const rel = relative(ESM_DIR, resolve(fileDir, imp.specifier)).replace(/\\/g, "/");
+            if (!rel.startsWith("..") && !rel.startsWith("external/")) {
+                fileDeps.push(rel);
+                if (isBareImport(source, imp)) fileBareImports.push(rel);
             }
         }
     }
@@ -98,14 +106,24 @@ propagateSideEffects(sideEffects, bareImports);
 
 // Filter deps to only reference files we actually walked (drop broken imports)
 const fileSet = new Set(Object.keys(deps));
+let cssImportCount = 0;
 for (const [file, imports] of Object.entries(deps)) {
     const filtered = imports.filter((imp) => fileSet.has(imp));
     if (filtered.length !== imports.length) {
         const missing = imports.filter((imp) => !fileSet.has(imp));
-        for (const m of missing) console.warn(`[WARN] Missing file: ${m} (imported by ${file})`);
+        for (const m of missing) {
+            // CSS imports are expected; only .js files are nodes in the graph
+            if (m.endsWith(".css")) {
+                cssImportCount++;
+                continue;
+            }
+            console.warn(`[WARN] Missing file: ${m} (imported by ${file})`);
+        }
     }
     deps[file] = filtered;
 }
+if (cssImportCount > 0)
+    console.log(`Skipped ${cssImportCount} CSS imports (not part of the graph)`);
 
 const fileList = Object.keys(deps);
 

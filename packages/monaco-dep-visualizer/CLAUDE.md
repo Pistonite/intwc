@@ -4,7 +4,7 @@ Interactive dependency graph visualizer for the Monaco Editor ESM build.
 
 ## Architecture
 
-- `src/analyze.ts` — runs with `bun`, reads `lib/esm/**/*.js`, emits `src/dependency.json`
+- `src/analyze.ts` — runs with `node`, reads `lib/esm/**/*.js`, emits `src/dependency.json`
 - `src/app.js` — browser-side canvas visualization, loads `dependency.json` at runtime
 - `src/index.html` / `src/style.css` — static shell; served by `shwoop` during dev
 - `lib/` — copied from `node_modules/monaco-editor` by `task make` (gitignored, do not edit)
@@ -26,6 +26,7 @@ Each entry is a condensed SCC group:
 task make      # install monaco, copy to lib/, run analyze
 task analyze   # re-run analysis only (lib/ must already exist)
 task dev       # serve src/ with hot reload for UI work
+task fix       # fix formatting issues
 ```
 
 ## Side-effects detection (analyze.ts)
@@ -35,8 +36,12 @@ walks the remaining source with a depth-tracking mini-parser. Any top-level toke
 that isn't a declaration keyword (`export`, `const`, `let`, `var`, `function`, `class`,
 `async function`, `'use strict'`) is treated as an executable side effect.
 
-The heuristic works well for Monaco's compiled TypeScript output. False positives can
-occur with unusual top-level patterns (e.g. IIFEs), but these don't appear in Monaco's ESM.
+The heuristic works well for Monaco's compiled TypeScript output. TypeScript enum/namespace
+emit (`(function (X) { ... })(X || (X = {}));`, ~180 in Monaco) is treated as a declaration;
+any other top-level IIFE (e.g. `(function () { ... })();`) counts as a side effect.
+
+Uses the es-module-lexer 3.x API (`type` / `specifier` / `importStart` / `importEnd`;
+`init` is a function). `export * from` is reported as `type: 'reexport-star'`.
 
 ## Visualization (app.js)
 

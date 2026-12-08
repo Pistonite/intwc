@@ -7,11 +7,17 @@ const SIDE_MARGIN = 30;
 const TAB_H = 38;
 
 const COLOR_MAP = [
-    { prefix: "vs/base", color: "#89b4fa", label: "vs/base" },
-    { prefix: "vs/editor", color: "#a6e3a1", label: "vs/editor" },
-    { prefix: "vs/platform", color: "#f9e2af", label: "vs/platform" },
-    { prefix: "vs/basic-languages", color: "#cba6f7", label: "vs/basic-languages" },
-    { prefix: "vs/language", color: "#fab387", label: "vs/language" },
+    // trailing "/" so e.g. "vs/language/" does not also match "vs/languages/"
+    { prefix: "vs/base/", color: "#89b4fa", label: "vs/base" },
+    { prefix: "vs/editor/", color: "#a6e3a1", label: "vs/editor" },
+    { prefix: "vs/platform/", color: "#f9e2af", label: "vs/platform" },
+    { prefix: "vs/features/", color: "#94e2d5", label: "vs/features" },
+    // basic language definitions (vs/basic-languages before 0.56)
+    { prefix: "vs/languages/definitions/", color: "#cba6f7", label: "vs/languages/definitions" },
+    { prefix: "vs/basic-languages/", color: "#cba6f7", label: "vs/basic-languages" },
+    // css/html/json/typescript language features (vs/language before 0.56)
+    { prefix: "vs/languages/features/", color: "#fab387", label: "vs/languages/features" },
+    { prefix: "vs/language/", color: "#fab387", label: "vs/language" },
 ];
 const COLOR_DEFAULT = "#cdd6f4";
 

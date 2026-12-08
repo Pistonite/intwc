@@ -4,7 +4,12 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { init, parse } from "es-module-lexer";
-import { hasSideEffects, propagateSideEffects } from "./side_effect_util.ts";
+import {
+    hasSideEffects,
+    isBareImport,
+    isStaticImport,
+    propagateSideEffects,
+} from "./side_effect_util.ts";
 
 const entryArg = process.argv[2];
 if (!entryArg) {
@@ -14,7 +19,7 @@ if (!entryArg) {
 
 const entryPath = resolve(entryArg);
 
-await init;
+await init();
 
 const sideEffects: Record<string, boolean> = {};
 const bareImports: Record<string, string[]> = {};
@@ -52,10 +57,11 @@ while (queue.length > 0) {
 
     const fileBareImports: string[] = [];
     for (const imp of imports) {
-        if (imp.d === -1 && imp.n?.startsWith(".")) {
-            const abs = resolve(fileDir, imp.n);
+        // only .js modules are followed; CSS imports are not part of the graph
+        if (isStaticImport(imp) && imp.specifier.startsWith(".") && imp.specifier.endsWith(".js")) {
+            const abs = resolve(fileDir, imp.specifier);
             queue.push(abs);
-            if (source.slice(imp.ss, imp.s).trim() === "import") fileBareImports.push(abs);
+            if (isBareImport(source, imp)) fileBareImports.push(abs);
         }
     }
     bareImports[filePath] = [...new Set(fileBareImports)];
