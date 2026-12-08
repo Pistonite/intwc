@@ -17,7 +17,8 @@ export interface IMenuItem {
 	 * Menu item is hidden if this expression returns false.
 	 */
 	when?: ContextKeyExpression;
-	group?: 'navigation' | string;
+    // -- intwc:patch -- remove redundant union
+	group?: string;
 	order?: number;
 	isHiddenByDefault?: boolean;
 }
@@ -27,7 +28,8 @@ export interface ISubmenuItem {
 	submenu: MenuId;
 	icon?: Icon;
 	when?: ContextKeyExpression;
-	group?: 'navigation' | string;
+    // -- intwc:patch -- remove redundant union
+	group?: string;
 	order?: number;
 	isSelection?: boolean;
 	/**
@@ -82,8 +84,8 @@ export interface ICommandAction {
 	 * - when searching for commands in the Command Palette
 	 */
 	metadata?: ICommandMetadata;
-    // -- intwc:patch -- typeof Categories -> IActionCommonCategories
-	category?: keyof IActionCommonCategories | ILocalizedString | string;
+    // -- intwc:patch -- remove redundant union
+	category?: ILocalizedString | string;
 	tooltip?: string | ILocalizedString;
 	icon?: Icon;
 	source?: ICommandActionSource;
@@ -97,6 +99,7 @@ export interface ICommandAction {
 	 * The action is a toggle action. Define the context key expression that reflects its toggle-state
 	 * or define toggle-info including an icon and a title that goes well with a checkmark.
 	 */
+	// oxlint-disable-next-line typescript/no-redundant-type-constituents
 	toggled?: ContextKeyExpression | ICommandActionToggleInfo;
 }
 

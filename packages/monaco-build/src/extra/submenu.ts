@@ -1,3 +1,4 @@
+// oxlint-disable jsdoc/check-tag-names
 /**
  * @post-process-import
  * import type * as monaco from "../editor_main.ts";

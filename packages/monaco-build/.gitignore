@@ -2,6 +2,7 @@ node_modules
 .prettierignore
 /tsconfig*.json
 /eslint.config.js
+oxlint.config.*
 /dist
 /lib
 /src/language

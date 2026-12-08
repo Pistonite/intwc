@@ -23,9 +23,8 @@ interface RenderContext {
     t: TranslatorFn;
 }
 
-export const makeStatusBarItemRenderer =
-    (ctx: RenderContext) =>
-    (i: number, item: StatusItem): React.ReactNode => {
+export const makeStatusBarItemRenderer = (ctx: RenderContext) => {
+    const StatusBarItemRenderer = (i: number, item: StatusItem): React.ReactNode => {
         const {
             isWordWrapOn,
             editorRef,
@@ -51,7 +50,8 @@ export const makeStatusBarItemRenderer =
                     }}
                 >
                     <Codicon icon="word-wrap" />
-                    {t("status.word_wrap.label")}:{" "}
+                    {t("status.word_wrap.label")}
+                    {": "}
                     {isWordWrapOn ? t("generic.on_lower") : t("generic.off_lower")}
                 </StatusBarItem>
             );
@@ -131,3 +131,5 @@ export const makeStatusBarItemRenderer =
             </StatusBarItem>
         );
     };
+    return StatusBarItemRenderer;
+};
