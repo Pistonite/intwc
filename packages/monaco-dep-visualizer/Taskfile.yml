@@ -1,5 +1,11 @@
 version: '3'
 
+includes:
+  ecma:
+    taskfile: ./node_modules/mono-dev/task/ecma.yaml
+    internal: true
+    optional: true
+
 tasks:
   make:
     desc: Install monaco-editor and analyze the module dependency
@@ -17,7 +23,12 @@ tasks:
       - task: analyze
 
   analyze:
-    - bun src/analyze.ts
+    - node src/analyze.ts
+
+  check:
+    - task: ecma:check
+  fix:
+    - task: ecma:fix
 
   dev:
     - shwoop src --host

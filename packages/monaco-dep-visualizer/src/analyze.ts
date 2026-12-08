@@ -99,9 +99,9 @@ propagateSideEffects(sideEffects, bareImports);
 // Filter deps to only reference files we actually walked (drop broken imports)
 const fileSet = new Set(Object.keys(deps));
 for (const [file, imports] of Object.entries(deps)) {
-    const filtered = imports.filter(imp => fileSet.has(imp));
+    const filtered = imports.filter((imp) => fileSet.has(imp));
     if (filtered.length !== imports.length) {
-        const missing = imports.filter(imp => !fileSet.has(imp));
+        const missing = imports.filter((imp) => !fileSet.has(imp));
         for (const m of missing) console.warn(`[WARN] Missing file: ${m} (imported by ${file})`);
     }
     deps[file] = filtered;
@@ -110,7 +110,7 @@ for (const [file, imports] of Object.entries(deps)) {
 const fileList = Object.keys(deps);
 
 // Build in-edges (reversed graph)
-const inEdges = new Map<string, string[]>(fileList.map(f => [f, []]));
+const inEdges = new Map<string, string[]>(fileList.map((f) => [f, []]));
 for (const [file, imports] of Object.entries(deps)) {
     for (const imp of imports) {
         inEdges.get(imp)?.push(file);
@@ -155,7 +155,7 @@ for (let i = finishOrder.length - 1; i >= 0; i--) {
     const stack = [start];
     visited2.add(start);
     while (stack.length > 0) {
-        const node = stack.pop()!;
+        const node = stack.pop() as string;
         scc.push(node);
         for (const imp of inEdges.get(node) ?? []) {
             if (!visited2.has(imp)) {
@@ -170,10 +170,12 @@ for (let i = finishOrder.length - 1; i >= 0; i--) {
 // ── Step 3: build condensed group DAG ─────────────────────────────────────────
 
 const fileToGroup = new Map<string, number>();
-sccs.forEach((scc, i) => scc.forEach(f => fileToGroup.set(f, i)));
+sccs.forEach((scc, i) => scc.forEach((f) => fileToGroup.set(f, i)));
 
 const groupDepsSet = sccs.map(() => new Set<number>());
 for (const [file, imports] of Object.entries(deps)) {
+    // legacy issue
+    // oxlint-disable-next-line typescript/no-non-null-assertion
     const gFrom = fileToGroup.get(file)!;
     for (const imp of imports) {
         const gTo = fileToGroup.get(imp);
@@ -184,17 +186,20 @@ for (const [file, imports] of Object.entries(deps)) {
 const output = sccs.map((files, i) => ({
     files,
     deps: [...groupDepsSet[i]],
-    sideEffects: files.some(f => sideEffects[f] ?? false),
+    sideEffects: files.some((f) => sideEffects[f] ?? false),
 }));
 
 writeFileSync(OUTPUT_FILE, JSON.stringify(output, null, 2));
 
-const nonSingletons = sccs.filter(s => s.length > 1);
+const nonSingletons = sccs.filter((s) => s.length > 1);
 console.log(`\nWrote ${sccs.length} groups to ${OUTPUT_FILE}`);
 console.log(`Non-singleton groups: ${nonSingletons.length}`);
 if (nonSingletons.length > 0) {
     console.log("Largest groups:");
-    nonSingletons.sort((a, b) => b.length - a.length).slice(0, 5).forEach(g => {
-        console.log(`  ${g.length} files: ${g[0]}`);
-    });
+    nonSingletons
+        .sort((a, b) => b.length - a.length)
+        .slice(0, 5)
+        .forEach((g) => {
+            console.log(`  ${g.length} files: ${g[0]}`);
+        });
 }

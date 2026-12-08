@@ -24,7 +24,7 @@ const queue = [entryPath];
 const visited = new Set<string>();
 
 while (queue.length > 0) {
-    const filePath = queue.shift()!;
+    const filePath = queue.shift() as string;
     if (visited.has(filePath)) continue;
     visited.add(filePath);
 

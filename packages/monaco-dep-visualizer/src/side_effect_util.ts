@@ -1,19 +1,32 @@
-export type StaticImport = { ss: number; se: number; d: number };
+export interface StaticImport {
+    ss: number;
+    se: number;
+    d: number;
+}
 
 // A module has side effects if it executes top-level code beyond import/export declarations.
-export function hasSideEffects(source: string, statics: StaticImport[]): boolean {
+export function hasSideEffects(source: string, statics: readonly StaticImport[]): boolean {
+    // assume ascii
+    // oxlint-disable-next-line typescript/no-misused-spread
     const buf = [...source];
     for (const imp of statics) {
         if (imp.d === -1) for (let k = imp.ss; k < imp.se; k++) buf[k] = " ";
     }
     const s = buf.join("");
     const n = s.length;
-    let i = 0, depth = 0;
+    let i = 0,
+        depth = 0;
 
     const skipString = (q: string) => {
         while (i < n) {
-            if (s[i] === "\\") { i += 2; continue; }
-            if (s[i] === q) { i++; return; }
+            if (s[i] === "\\") {
+                i += 2;
+                continue;
+            }
+            if (s[i] === q) {
+                i++;
+                return;
+            }
             i++;
         }
     };
@@ -21,11 +34,32 @@ export function hasSideEffects(source: string, statics: StaticImport[]): boolean
     const skipStmt = () => {
         while (i < n) {
             const c = s[i];
-            if (c === "/" && s[i+1] === "/") { const e = s.indexOf("\n", i); i = e < 0 ? n : e + 1; continue; }
-            if (c === "/" && s[i+1] === "*") { const e = s.indexOf("*/", i+2); i = e < 0 ? n : e + 2; continue; }
-            if (c === '"' || c === "'") { const q = c; i++; skipString(q); continue; }
-            if (c === "`") { i++; skipString("`"); continue; }
-            if (c === "{" || c === "(" || c === "[") { depth++; i++; continue; }
+            if (c === "/" && s[i + 1] === "/") {
+                const e = s.indexOf("\n", i);
+                i = e < 0 ? n : e + 1;
+                continue;
+            }
+            if (c === "/" && s[i + 1] === "*") {
+                const e = s.indexOf("*/", i + 2);
+                i = e < 0 ? n : e + 2;
+                continue;
+            }
+            if (c === '"' || c === "'") {
+                const q = c;
+                i++;
+                skipString(q);
+                continue;
+            }
+            if (c === "`") {
+                i++;
+                skipString("`");
+                continue;
+            }
+            if (c === "{" || c === "(" || c === "[") {
+                depth++;
+                i++;
+                continue;
+            }
             if (c === "}" || c === ")" || c === "]") {
                 if (depth === 0) return;
                 depth--;
@@ -33,29 +67,60 @@ export function hasSideEffects(source: string, statics: StaticImport[]): boolean
                 if (depth === 0 && c === "}") return;
                 continue;
             }
-            if (c === ";" && depth === 0) { i++; return; }
+            if (c === ";" && depth === 0) {
+                i++;
+                return;
+            }
             i++;
         }
     };
 
     while (i < n) {
         const c = s[i];
-        if (c === "/" && s[i+1] === "/") { const e = s.indexOf("\n", i); i = e < 0 ? n : e + 1; continue; }
-        if (c === "/" && s[i+1] === "*") { const e = s.indexOf("*/", i+2); i = e < 0 ? n : e + 2; continue; }
-        if (c === '"' || c === "'") { const q = c; i++; skipString(q); continue; }
-        if (c === "`") { i++; skipString("`"); continue; }
-        if (/[ \t\n\r;]/.test(c)) { i++; continue; }
+        if (c === "/" && s[i + 1] === "/") {
+            const e = s.indexOf("\n", i);
+            i = e < 0 ? n : e + 1;
+            continue;
+        }
+        if (c === "/" && s[i + 1] === "*") {
+            const e = s.indexOf("*/", i + 2);
+            i = e < 0 ? n : e + 2;
+            continue;
+        }
+        if (c === '"' || c === "'") {
+            const q = c;
+            i++;
+            skipString(q);
+            continue;
+        }
+        if (c === "`") {
+            i++;
+            skipString("`");
+            continue;
+        }
+        if (/[ \t\n\r;]/.test(c)) {
+            i++;
+            continue;
+        }
         if (depth === 0) {
             const rest = s.slice(i);
-            if (/^(export[\s{*]|const\s|let\s|var\s|function[\s*(]|class[\s{]|async\s+function\s|['"]use strict['"])/.test(rest)) {
+            if (
+                /^(export[\s{*]|const\s|let\s|var\s|function[\s*(]|class[\s{]|async\s+function\s|['"]use strict['"])/.test(
+                    rest,
+                )
+            ) {
                 skipStmt();
                 continue;
             }
             return true;
         }
-        if (c === "{" || c === "(" || c === "[") { depth++; i++; }
-        else if (c === "}" || c === ")" || c === "]") { depth--; i++; }
-        else i++;
+        if (c === "{" || c === "(" || c === "[") {
+            depth++;
+            i++;
+        } else if (c === "}" || c === ")" || c === "]") {
+            depth--;
+            i++;
+        } else i++;
     }
     return false;
 }
@@ -71,7 +136,7 @@ export function propagateSideEffects(
     while (changed) {
         changed = false;
         for (const [file, bares] of Object.entries(bareImports)) {
-            if (!sideEffects[file] && bares.some(b => sideEffects[b])) {
+            if (!sideEffects[file] && bares.some((b) => sideEffects[b])) {
                 sideEffects[file] = true;
                 changed = true;
             }
