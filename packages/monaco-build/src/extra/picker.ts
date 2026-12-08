@@ -27,6 +27,7 @@ export const showQuickPicker = <T>(
                 return;
             }
             const payload = item.payload;
+            // oxlint-disable-next-line typescript/no-unsafe-argument
             resolve(payload);
             picker.dispose();
         });

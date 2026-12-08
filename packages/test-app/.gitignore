@@ -25,6 +25,7 @@ dist-ssr
 .prettierignore
 /tsconfig*.json
 /eslint.config.js
+oxlint.config.*
 /dist
 /monaco
 

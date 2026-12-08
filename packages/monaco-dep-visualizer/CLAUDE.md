@@ -4,7 +4,7 @@ Interactive dependency graph visualizer for the Monaco Editor ESM build.
 
 ## Architecture
 
-- `src/analyze.ts` — runs with `bun`, reads `lib/esm/**/*.js`, emits `src/dependency.json`
+- `src/analyze.ts` — runs with `node`, reads `lib/esm/**/*.js`, emits `src/dependency.json`
 - `src/app.js` — browser-side canvas visualization, loads `dependency.json` at runtime
 - `src/index.html` / `src/style.css` — static shell; served by `shwoop` during dev
 - `lib/` — copied from `node_modules/monaco-editor` by `task make` (gitignored, do not edit)

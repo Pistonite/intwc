@@ -53,5 +53,5 @@ const loadIntwcTranslation = async (language: string): Promise<Record<string, st
         "zh-cn",
         "zh-tw",
     ]);
-    return UIStrings[l || "en"];
+    return UIStrings[l || "en"] as Record<string, string>;
 };

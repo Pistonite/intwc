@@ -152,11 +152,11 @@ export const registerDiagnosticProvider = <T, D extends IMarkerData>(
     const driver = new DiagnosticDriver(provider);
     const providers = registry.get(languageId);
     if (!providers) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any typescript/no-unsafe-argument
         registry.set(languageId, [driver as any]);
         return;
     }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any typescript/no-unsafe-argument
     providers.push(driver as any);
 };
 

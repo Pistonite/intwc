@@ -17,7 +17,7 @@ tasks:
       - task: analyze
 
   analyze:
-    - bun src/analyze.ts
+    - node src/analyze.ts
 
   dev:
     - shwoop src --host

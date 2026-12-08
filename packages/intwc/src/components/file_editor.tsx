@@ -97,8 +97,7 @@ export const FileEditor: React.FC<FileEditorProps> = (props) => {
             cleanup?.();
             editor.dispose();
         };
-        // eslint-disable-next-line react-compiler/react-compiler
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react/exhaustive-deps react/exhaustive-effect-dependencies
     }, [domNode]);
 
     useEffect(() => {
@@ -113,8 +112,7 @@ export const FileEditor: React.FC<FileEditorProps> = (props) => {
         editorRef.current?.setLanguage(language || "text");
     }, [language]);
 
-    // disable: editorRef is not accessed during render
-    // eslint-disable-next-line react-hooks/refs
+    // oxlint-disable-next-line react/refs
     const renderItem = makeStatusBarItemRenderer({
         isWordWrapOn,
         editorRef,

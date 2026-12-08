@@ -2,9 +2,7 @@
 /// <reference lib="dom" />
 declare module "*.css" {}
 declare module "#monaco/vs/common/workers.js" {
-    declare function createWebWorker<T extends object>(
-        opts: IWebWorkerOptions,
-    ): editor.MonacoWebWorker<T>;
+    function createWebWorker<T extends object>(opts: IWebWorkerOptions): editor.MonacoWebWorker<T>;
     interface IWebWorkerOptions {
         /**
          * The AMD moduleId to load.
@@ -32,14 +30,14 @@ declare module "#monaco/vs/common/workers.js" {
     }
 }
 declare module "#monaco/vs/editor/internal/initialize.js" {
-    declare function getGlobalMonaco(): any;
+    function getGlobalMonaco(): any;
 }
 declare module "#monaco/vs/editor/standalone/browser/standaloneServices.js" {
-    declare const StandaloneServices: any;
+    const StandaloneServices: any;
 }
 declare module "#monaco/vs/platform/quickinput/common/quickInput.js" {
-    declare const IQuickInputService: any;
-    declare enum QuickInputButtonLocation {
+    const IQuickInputService: any;
+    enum QuickInputButtonLocation {
         /**
          * In the title bar.
          */
@@ -56,20 +54,20 @@ declare module "#monaco/vs/platform/quickinput/common/quickInput.js" {
     }
 }
 declare module "#monaco/vs/platform/actions/common/actions.js" {
-    declare class MenuId {
+    class MenuId {
         constructor(id: string);
         id: string;
     }
-    declare const MenuRegistry: any;
+    const MenuRegistry: any;
 }
 declare module "#monaco/vs/platform/commands/common/commands.js" {
-    declare const CommandsRegistry: any;
+    const CommandsRegistry: any;
 }
 declare module "#monaco/vs/platform/contextkey/common/contextkey.js" {
-    declare const ContextKeyExpr: any;
+    const ContextKeyExpr: any;
 }
 declare module "#monaco/vs/editor/browser/services/codeEditorService.js" {
-    declare const ICodeEditorService: any;
+    const ICodeEditorService: any;
 }
 
 declare module "#monaco/vs/editor/edcore.main.js" {}
@@ -77,7 +75,7 @@ declare module "#monaco/vs/editor/edcore.main.js" {}
 declare module "intwc:virtual-monaco-env-loader" {}
 declare module "intwc:virtual-monaco-global-loader" {
     import type * as monaco from "monaco-editor";
-    declare function vLoadMonacoGlobals(getGlobalMonaco: () => any): {
+    function vLoadMonacoGlobals(getGlobalMonaco: () => any): {
         css: monaco.css;
         json: monaco.json;
         html: monaco.html;
@@ -85,8 +83,8 @@ declare module "intwc:virtual-monaco-global-loader" {
     };
 }
 declare module "intwc:virtual-monaco-nls-loader" {
-    declare function vGetLoadedVscodeNlsLanguages(): string[];
-    declare function vLoadVscodeNls(language: string): Promise<
+    function vGetLoadedVscodeNlsLanguages(): string[];
+    function vLoadVscodeNls(language: string): Promise<
         | {
               default: { messages: string[]; language: string };
           }
