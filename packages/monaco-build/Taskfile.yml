@@ -17,12 +17,12 @@ tasks:
       - task: install
       - task: ecma:config
       - task: patch-workers
-      - task: patch-typescript
-      - task: patch-toml
-      - task: patch-nls
-      - task: build-src
-      - task: copy-metafiles
-      - task: build
+      # - task: patch-typescript
+      # - task: patch-toml
+      # - task: patch-nls
+      # - task: build-src
+      # - task: copy-metafiles
+      # - task: build
 
   install:
     desc: Install and copy original monaco-editor package
@@ -32,11 +32,8 @@ tasks:
       - cp -R -L node_modules/monaco-editor .
       - mv monaco-editor lib
       - rm -rf lib/node_modules lib/min lib/dev
-      - rm -f
-          lib/package.json
-          lib/esm/vs/editor/editor.all.js
-          lib/monaco.d.ts
-          lib/esm/vs/editor/internal/initialize.d.ts
+      - rm -rf lib/esm/vs/basic-languages lib/esm/vs/language
+      - rm -f lib/package.json lib/monaco.d.ts
 
   build:
     desc: Only run vite build and copy files, not fresh install/patch
@@ -49,7 +46,7 @@ tasks:
           test -f "node_modules/.mono/pnpm-pack.temp/package/$styles" || { echo "./styles entry point not found, please check the output asset name"; exit 1; };
         silent: true
       - task: build-dts
-      - node --experimental-strip-types scripts/apply-exports.ts
+      - node scripts/apply-exports.ts
       - task: copy-package
 
 
@@ -59,10 +56,10 @@ tasks:
     - cp lib/ThirdPartyNotices.txt ../intwc/ThirdPartyNotices-monaco.txt
 
   patch-workers:
-    - node --experimental-strip-types scripts/patch-workers.ts
+    - node scripts/patch-workers.ts
 
   patch-typescript:
-    - node --experimental-strip-types scripts/patch-tsworker.ts
+    - node scripts/patch-tsworker.ts
     - cat lib/esm/vs/basic-languages/typescript/typescript.js | sed 's/const language =/const languageOriginal =/' | sed 's/export {.*;//' > lib/esm/vs/basic-languages/typescript/typescript2.js
     - cat patches/typescript/typescript.js >> lib/esm/vs/basic-languages/typescript/typescript2.js
     - mv lib/esm/vs/basic-languages/typescript/typescript2.js lib/esm/vs/basic-languages/typescript/typescript.js
@@ -81,15 +78,15 @@ tasks:
     - rm lib/esm/vs/nls.orig.js
 
   build-src:
-    - node --experimental-strip-types scripts/gen-languages.ts
-    - node --experimental-strip-types scripts/gen-translations.ts
+    - node scripts/gen-languages.ts
+    - node scripts/gen-translations.ts
     - rm lib/esm/nls.messages.*
 
   build-dts:
     vars:
       DTS_DIR: node_modules/.mono/pnpm-pack.temp/package/dist/_dts_
     cmds:
-      - node --experimental-strip-types scripts/post-process-import.ts
+      - node scripts/post-process-import.ts
       - find {{.DTS_DIR}}/src -name "*.d.ts" -exec sed -i 's|//# sourceMappingURL=.*||' {} +
       - rm {{.DTS_DIR}}/src/**/*.d.ts.map
       - for file in {{.DTS_DIR}}/src/language/*.d.ts; do echo 'export {}' > $file; done

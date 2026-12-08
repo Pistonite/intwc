@@ -1,13 +1,14 @@
 /**
- * Patch webWorkerFactory.js to create editor worker directly inline
- * instead of monacoEnvironment
+ * Patch worker creation code to create workers directly inline,
+ * using Vite's ?worker import, instead of relying on the
+ * worker provider functions from monacoEnvironment
  */
 
 import { Patcher } from "./patcher.ts";
 
 const main = () => {
     patchEditorWorker();
-    patchLanguageWorker("lib/esm/vs/language/css/workerManager.js", "css");
+    patchLanguageWorker("lib/esm/vs/languages/features/css/workerManager.js", "css");
     patchLanguageWorker("lib/esm/vs/language/html/workerManager.js", "html");
     patchLanguageWorker("lib/esm/vs/language/json/workerManager.js", "json");
     patchLanguageWorker("lib/esm/vs/language/typescript/workerManager.js", "typescript");
@@ -15,15 +16,16 @@ const main = () => {
 
 const patchEditorWorker = () => {
     // ensure the label name is editorWorkerService
-    const inspector = new Patcher("lib/esm/vs/editor/standalone/browser/standaloneServices.js");
-    inspector.skipUntil((line) => line.startsWith("const standaloneEditorWorkerDescriptor = {"));
+    const inspector = new Patcher("lib/esm/vs/editor/browser/services/editorWorkerService.js");
+    inspector.skipUntil((line) => line.includes("class EditorWorkerService extends Disposable"));
+    inspector.skipUntil((line) => line.includes("= new WebWorkerDescriptor({"));
     inspector.skipUntil((line) => line.trim() === "label: 'editorWorkerService'");
 
-    const patcher = new Patcher("lib/esm/vs/base/browser/webWorkerFactory.js");
+    const patcher = new Patcher("lib/esm/vs/editor/standalone/browser/services/standaloneWebWorkerService.js");
     patcher.pushPatch(
         "import IntwcEditorWorker from '@pistonite/intwc/monaco/worker-editor?worker';",
     );
-    patcher.skipUntil((line) => line.trimEnd() === "function getWorker(descriptor, id) {");
+    patcher.skipUntil((line) => line.trim() === "_createWorker(descriptor) {");
     patcher.skipOne();
     patcher.pushPatch(`
 if (descriptor.label === 'editorWorkerService') {
@@ -58,7 +60,7 @@ const checkAllPatched = (output: string) => {
         .filter((x) => !x.trimStart().startsWith("//"))
         .join("\n");
     if (outputRemoveComments.includes("new Worker(")) {
-        throw new Error("Worker constructor remained in outptu");
+        throw new Error("Worker constructor remained in output");
     }
 };
 

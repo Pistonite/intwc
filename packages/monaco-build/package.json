@@ -20,6 +20,7 @@
         "lib": true,
         "sourcemap": false,
         "importmap": false,
+        "oxlint": true,
         "nocheck": [
             "/src/extra/vs_types",
             "/src/language-ex",

@@ -14,10 +14,8 @@ const COLOR_MAP = [
     { prefix: "vs/features/", color: "#94e2d5", label: "vs/features" },
     // basic language definitions (vs/basic-languages before 0.56)
     { prefix: "vs/languages/definitions/", color: "#cba6f7", label: "vs/languages/definitions" },
-    { prefix: "vs/basic-languages/", color: "#cba6f7", label: "vs/basic-languages" },
     // css/html/json/typescript language features (vs/language before 0.56)
     { prefix: "vs/languages/features/", color: "#fab387", label: "vs/languages/features" },
-    { prefix: "vs/language/", color: "#fab387", label: "vs/language" },
 ];
 const COLOR_DEFAULT = "#cdd6f4";
 
